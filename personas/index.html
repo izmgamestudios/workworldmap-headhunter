@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İş Dünyası Haritası — Proto-Personalar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('wwm-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* VOICE: calm, open-source civic product; same voice as workworldmap.ortakofis.org
+   IDEA: persona cards as map pins on one career route — discovery, growth, mastery
+   PICTURE: OSM-toned map strip with a dashed route linking three city pins
+   COLOUR and TYPE: site white + site green #1f8a4c in three shades by stage; Inter
+   LAYOUT: site-style top bar with TR/EN + theme, hero map, editable cards, matrix, loop, MVP */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1210);--soft:light-dark(#f8faf9,#141a17);--ink:light-dark(#111827,#e8eeea);--mut:light-dark(#6b7280,#9aa6a0);
+--line:light-dark(#e5e7eb,#26302b);--border2:light-dark(#d6cfc2,#33403a);--g:light-dark(#1f8a4c,#3fb96f);--g1:light-dark(#6cc58f,#7fd6a2);--g2:light-dark(#1f8a4c,#3fb96f);--g3:light-dark(#0f5a31,#a7e8bf);
+--sea:light-dark(#aad3df,#1b3440);--land:light-dark(#f2efe9,#1d2420);--chip:light-dark(#ecf7f0,#17271e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;color:inherit}
+.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:20}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.01em;white-space:nowrap}.logo b{color:var(--g)}
+.nav{display:flex;gap:18px;font-size:14px;color:var(--mut);flex-wrap:wrap}.nav a{color:inherit;text-decoration:none}.nav a:hover{color:var(--ink)}
+.ctl{display:flex;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:var(--bg)}
+.seg button{border:0;background:none;cursor:pointer;min-width:38px;height:38px;display:grid;place-items:center;border-radius:7px;color:var(--mut);font-weight:600;font-size:13px;padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--chip);color:var(--g3)}
+.seg svg{width:18px;height:18px}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.cta{background:var(--g);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+@media(max-width:900px){.nav{display:none}}
+@media(max-width:520px){.cta{display:none}.ctl{margin-left:0}}
+.hero{text-align:center;padding:48px 0 24px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}h1 span{color:var(--g)}
+.lead{color:var(--mut);max-width:660px;margin:0 auto;font-size:17px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 20px;max-width:720px}
+.mapbox{margin:28px auto 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--sea)}
+.mapbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mut);background:var(--bg);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%}
+section{padding:48px 0}
+/* toolbar */
+.bar0{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
+.btn:hover{border-color:var(--g)}.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.warn{border-color:#d9534f;color:#d9534f}
+.menu{position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu .pop{position:absolute;top:48px;left:0;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.12);display:grid}
+.menu .pop button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;min-height:40px}
+.menu .pop button:hover{background:var(--chip)}
+.menu .pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.status{font-size:13px;color:var(--mut);margin-left:auto}
+.hint{display:none;font-size:14px;background:var(--chip);color:var(--g3);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.editing .hint{display:block}
+.editing [contenteditable]{outline:1px dashed color-mix(in srgb,var(--g) 55%,transparent);outline-offset:2px;border-radius:4px;cursor:text}
+.editing [contenteditable]:focus{outline:2px solid var(--g);background:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:1020px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.ch{padding:20px;background:var(--soft);border-bottom:1px solid var(--line);display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center}
+.avw{position:relative;width:88px;height:88px}
+.av{width:88px;height:88px;border-radius:50%;display:block;object-fit:cover;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.avb{display:none;position:absolute;right:-4px;bottom:-4px;gap:4px}
+.editing .avb{display:flex}
+.avb button{width:32px;height:32px;border-radius:50%;border:2px solid var(--bg);background:var(--g);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.avb button.rm{background:#d9534f}.avb svg{width:16px;height:16px}
+.nm{font-size:24px;font-weight:800;line-height:1.1;margin:0}
+.role{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--g3)}
+.tag.o{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.q{margin:0;padding:16px 20px;font-style:italic;font-size:15px;border-bottom:1px solid var(--line)}
+.rows{padding:6px 20px 16px;flex:1}
+.row{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+.row>svg{width:20px;height:20px;margin-top:2px}
+.row h4{margin:0 0 2px;font-size:14px}
+.row ul{margin:0;padding-left:16px;font-size:14px;color:var(--mut)}.row li{margin:1px 0}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:3px 0}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.sk b{text-align:right;font-weight:600;color:var(--ink)}
+.idea{margin:0 20px 20px;border-radius:12px;padding:14px 16px;background:var(--chip);font-size:14px}
+.idea strong{display:block;color:var(--g3);margin-bottom:4px}
+.mx{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:8px}
+.mx div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;min-height:84px;background:var(--bg)}
+.mx .hd{border:0;background:none;min-height:0;font-weight:700;font-size:13px;color:var(--mut);padding:4px 8px;display:flex;align-items:end}
+.mx .rh{border:0;background:none;font-weight:700;font-size:13px;color:var(--mut);display:flex;align-items:center}
+.mx .on{background:var(--chip);border-color:var(--g)}.mx .on b{color:var(--g3)}
+.mx small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+@media(max-width:700px){.mx{grid-template-columns:72px repeat(3,minmax(0,1fr));gap:4px}.mx div{padding:8px;font-size:13px}.mx small{display:none}}
+.note{margin-top:16px;border-left:3px solid var(--g);padding:8px 14px;color:var(--mut);font-size:15px;background:var(--soft);border-radius:0 8px 8px 0}
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:820px){.loop{grid-template-columns:minmax(0,1fr)}}
+.st{border:1px solid var(--line);border-radius:14px;padding:18px}
+.st h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}.st h3 svg{width:20px;height:20px;flex:none}
+.st p{margin:0;color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+.tbl{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding:24px 0 40px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.show{opacity:1}
+.pin{transform-origin:center bottom;animation:drop .6s ease-out both}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pin{animation:none}.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+@media print{:root{color-scheme:light}.top,.bar0,.hint,.avb,.toast{display:none!important}section{padding:20px 0}.card,.st,.mx div{break-inside:avoid}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.editing [contenteditable]{outline:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="logo" id="logo">İş <b>Dünyası</b> Haritası</div>
+ <nav class="nav" id="nav"></nav>
+ <div class="ctl">
+  <div class="seg" role="group" id="langSeg"><button type="button" data-lang="tr">TR</button><button type="button" data-lang="en">EN</button></div>
+  <div class="seg" role="group" id="themeSeg"><button type="button" data-th="light" data-ic="sun"></button><button type="button" data-th="dark" data-ic="moon"></button><button type="button" data-th="system" data-ic="sys"></button></div>
+  <a class="cta" href="https://workworldmap.ortakofis.org/" id="cta">Siteye git</a>
+ </div>
+</div></header>
+
+<main class="wrap">
+ <div class="hero">
+  <h1 id="h1">Üç proto-persona, <span>tek rota</span></h1>
+  <p class="lead" id="lead"></p>
+  <div class="mapbox">
+   <svg viewBox="0 0 1200 340" role="img" id="map">
+    <defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#808080" stroke-opacity=".12"/></pattern>
+     <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".18"/></filter></defs>
+    <path style="fill:var(--land)" d="M0 40 C120 20 210 70 300 60 C390 50 430 0 540 10 C640 20 690 70 780 60 C860 52 930 10 1040 20 C1120 28 1170 60 1200 70 V340 H930 C900 300 860 290 820 300 C760 316 720 280 660 262 C600 244 560 290 500 300 C430 312 400 260 330 250 C260 240 230 300 160 310 C100 318 50 290 0 300Z"/>
+    <rect width="1200" height="340" fill="url(#grid)"/>
+    <path d="M90 50 C140 80 160 120 150 170" fill="none" style="stroke:var(--border2)" stroke-width="2" stroke-dasharray="2 6"/>
+    <path d="M1000 60 C1030 120 1080 160 1120 230" fill="none" style="stroke:var(--border2)" stroke-width="2" stroke-dasharray="2 6"/>
+    <path d="M220 210 C360 120 470 250 600 170 C730 90 850 210 980 140" fill="none" style="stroke:var(--g)" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round"/>
+    <g font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+     <g class="pin" style="animation-delay:.1s" filter="url(#sh)"><path d="M220 210c0 0-22-24-22-40a22 22 0 0 1 44 0c0 16-22 40-22 40z" style="fill:var(--g1)"/><circle cx="220" cy="170" r="8" fill="#fff"/></g>
+     <g class="pin" style="animation-delay:.3s" filter="url(#sh)"><path d="M600 170c0 0-22-24-22-40a22 22 0 0 1 44 0c0 16-22 40-22 40z" style="fill:var(--g2)"/><circle cx="600" cy="130" r="8" fill="#fff"/></g>
+     <g class="pin" style="animation-delay:.5s" filter="url(#sh)"><path d="M980 140c0 0-22-24-22-40a22 22 0 0 1 44 0c0 16-22 40-22 40z" style="fill:var(--g3)"/><circle cx="980" cy="100" r="8" fill="#fff"/></g>
+     <g style="fill:var(--ink)"><text x="220" y="240" id="ct0"></text><text x="600" y="200" id="ct1"></text><text x="980" y="170" id="ct2"></text></g>
+     <g style="fill:var(--mut)" font-weight="500" font-size="13"><text x="220" y="260" id="st0"></text><text x="600" y="220" id="st1"></text><text x="980" y="190" id="st2"></text></g>
+    </g>
+   </svg>
+  </div>
+  <div class="legend" id="legend"></div>
+ </div>
+
+ <section id="personas">
+  <h2 id="pH"></h2><p class="sub" id="pS"></p>
+  <div class="bar0">
+   <button type="button" class="btn" id="bEdit"></button>
+   <details class="menu" id="exMenu"><summary class="btn" id="bEx"></summary>
+    <div class="pop">
+     <button type="button" data-ex="json">JSON</button><button type="button" data-ex="md">Markdown</button><button type="button" data-ex="html">HTML</button><button type="button" data-ex="pdf">PDF</button><button type="button" data-ex="png">PNG</button>
+     <hr><button type="button" data-ex="copymd" id="bCopyMd"></button><button type="button" data-ex="copyjson" id="bCopyJson"></button>
+    </div></details>
+   <button type="button" class="btn" id="bImp"></button>
+   <input type="file" id="fImp" accept="application/json,.json" hidden>
+   <input type="file" id="fPhoto" accept="image/*" hidden>
+   <button type="button" class="btn" id="bReset"></button>
+   <span class="status" id="status"></span>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="cards" id="cards"></div>
+ </section>
+ <section id="matrix"><h2 id="mH"></h2><p class="sub" id="mS"></p><div class="mx" id="mx"></div><p class="note" id="mN"></p></section>
+ <section id="loop"><h2 id="lH"></h2><p class="sub" id="lS"></p><div class="loop" id="lp"></div></section>
+ <section id="mvp"><h2 id="vH"></h2><p class="sub" id="vS"></p><div class="tbl"><table class="stack"><thead id="vT"></thead><tbody id="vB"></tbody></table></div></section>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const C=["var(--g1)","var(--g2)","var(--g3)"];
+const ICP={bg:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+ act:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+ mot:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ need:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ pain:'<path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/>',
+ ch:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+ sk:'<path d="M5 20v-6M12 20V8M19 20V4"/>',
+ pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ sys:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',check:'<path d="M5 12l5 5 9-10"/>',
+ down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+ reset:'<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
+const ROWIC=["bg","act","goal","mot","need","pain","ch"];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* illustrated avatars */
+function avatar(i){
+ const id='cp'+i,face=['#e0ac85','#d9a07a','#e8b896'][i],bg=['#d8f0e1','#cfe6da','#e3ece6'][i];
+ const eyes=`<circle cx="31" cy="34" r="1.6" fill="#2b1d16"/><circle cx="41" cy="34" r="1.6" fill="#2b1d16"/><path d="M31 41q5 4 10 0" fill="none" stroke="#7a3b2e" stroke-width="1.6" stroke-linecap="round"/>`;
+ const parts=[
+  `<path d="M8 80C10 58 23 51 36 51s26 7 28 29Z" fill="#2f7a5a"/><path d="M28 52l8 8 8-8" fill="none" stroke="#1d5a41" stroke-width="2"/><path d="M33 60v8M39 60v8" stroke="#e8f5ee" stroke-width="1.5"/>
+   <rect x="31" y="42" width="10" height="11" rx="3" fill="${face}"/><ellipse cx="36" cy="33" rx="12.5" ry="14.5" fill="${face}"/>
+   <path d="M23 31c-2-12 6-18 13-18 9 0 15 6 13 18-2-6-7-9-13-9s-11 3-13 9z" fill="#2b1d16"/><circle cx="26" cy="21" r="4" fill="#2b1d16"/><circle cx="33" cy="16.5" r="4.5" fill="#2b1d16"/><circle cx="41" cy="17" r="4.5" fill="#2b1d16"/><circle cx="47" cy="22" r="4" fill="#2b1d16"/>${eyes}`,
+  `<path d="M19 36c-3-17 7-25 17-25s21 8 17 25l3 24H16z" fill="#6b3e26"/><path d="M8 80C10 58 23 52 36 52s26 6 28 28Z" fill="#1f3b57"/><path d="M29 53l7 12 7-12z" fill="#f4f4f4"/>
+   <rect x="31" y="42" width="10" height="11" rx="3" fill="${face}"/><ellipse cx="36" cy="33" rx="12" ry="14.5" fill="${face}"/>
+   <path d="M23.5 31c1-12 10-16 19-13 5 2 8 7 7 13-6-7-16-9-26 0z" fill="#6b3e26"/>${eyes}<circle cx="24" cy="38" r="1.6" fill="#e3b04b"/><circle cx="48" cy="38" r="1.6" fill="#e3b04b"/>`,
+  `<path d="M8 80C10 58 23 52 36 52s26 6 28 28Z" fill="#7a4e5e"/><path d="M30 53l6 7 6-7" fill="none" stroke="#f1e6ea" stroke-width="2"/><circle cx="36" cy="66" r="1.5" fill="#f1e6ea"/><circle cx="36" cy="73" r="1.5" fill="#f1e6ea"/>
+   <rect x="31" y="42" width="10" height="11" rx="3" fill="${face}"/><ellipse cx="36" cy="33" rx="12.5" ry="14.5" fill="${face}"/>
+   <path d="M20 40c-3-21 7-28 16-28 11 0 20 7 16 28-1-5-2-11-5-15-7-4-15-4-22 1-3 4-4 9-5 14z" fill="#c9cdd2"/>${eyes}
+   <g fill="none" stroke="#3a3a3a" stroke-width="1.4"><circle cx="31" cy="34" r="4.6"/><circle cx="41" cy="34" r="4.6"/><path d="M35.6 34h.8M26.4 33l-3-1M45.6 33l3-1"/></g>`];
+ return `<svg class="av" viewBox="0 0 72 72" role="img"><defs><clipPath id="${id}"><circle cx="36" cy="36" r="36"/></clipPath></defs><g clip-path="url(#${id})"><rect width="72" height="72" fill="${bg}"/>${parts[i]}</g></svg>`;
+}
+
+/* UI strings (fixed) */
+const T={
+tr:{title:"İş Dünyası Haritası — Proto-Personalar",logo:"İş <b>Dünyası</b> Haritası",cta:"Siteye git",
+ nav:[["personas","Personalar"],["matrix","Yaş × Deneyim"],["loop","Topluluk döngüsü"],["mvp","MVP çıkarımları"]],
+ theme:["Açık tema","Koyu tema","Sistem teması"],langL:"Dil",themeL:"Tema",
+ h1:"Üç proto-persona, <span>tek rota</span>",
+ lead:"Uluslararası mesleklerin şehir bazlı topluluklarında keşif, gelişim ve ustalık dönemindeki üç kullanıcı. Yaş ve deneyim iki ayrı eksen olarak ele alındı.",
+ map:"İzmir, Münih ve Londra'yı birleştiren kariyer rotası",cities:["Deniz · İzmir","Selin · Münih","Nermin · Londra"],
+ stages:["Meraklı","Deneyimli","Tecrübeli"],stagesL:["Meraklı · 0–3 yıl","Deneyimli · 8–20 yıl","Tecrübeli · 25+ yıl"],
+ pH:"Persona kartları",pS:"Örnek içerik: kartlar araştırma öncesi varsayımlara dayalı proto-personalardır; kullanıcı görüşmeleriyle doğrulanmalıdır.",
+ typeL:"Oyuncu tipi",skL:"Beceriler",ideaL:"Tasarım önerisi",ageL:"Yaş grubu",expL:"Deneyim",
+ rowL:["Arka plan","Davranışlar","Hedefler","Motivasyonlar","İhtiyaçlar","Acı noktaları","Kanallar"],
+ edit:"Düzenle",done:"Bitti",ex:"Dışa aktar",imp:"JSON içe aktar",reset:"Varsayılana dön",sure:"Emin misin? Tekrar tıkla",
+ copyMd:"Markdown'ı kopyala",copyJson:"JSON'u kopyala",copied:"Panoya kopyalandı",noCopy:"Kopyalama bu tarayıcıda engellendi",
+ saved:"Değişiklikler bu tarayıcıda kayıtlı",dflt:"Varsayılan içerik",pngWait:"PNG hazırlanıyor…",pngFail:"PNG oluşturulamadı",
+ dl:"İndirme başlatıldı",impOk:"JSON içe aktarıldı",impBad:"Geçersiz JSON dosyası",resetOk:"Varsayılan içeriğe dönüldü",
+ photo:"Fotoğraf yükle",rmPhoto:"Fotoğrafı kaldır",photoBig:"Fotoğraf kaydedilemedi (tarayıcı depolama sınırı)",
+ hint:"Düzenleme modu açık: metne tıklayıp yaz. Listelerde Enter yeni madde ekler, boş satır silinir. Beceri puanları 0–100. Avatarın köşesindeki kamera ile fotoğraf yükle. Her dilin metni ayrı kaydedilir.",
+ mH:"Yaş deneyim demek değil",mS:"Gruplama iki bağımsız filtre olmalı. Üç persona köşegende duruyor; kenar hücreler gerçek kullanıcıların önemli bir kısmını taşıyor.",
+ mRows:["Genç<br>18–29","Orta yaş<br>30–54","Olgun<br>55+"],
+ mCells:[[["Deniz, 24","Ana persona: rota arayan",1],["Hızlı yükselen","27, startup'ta 7 yıl"],["—","Nadir; persona gerekmez"]],
+  [["Yeni yön arayan","42, öğretmenlikten veri analistliğine geçiyor"],["Selin, 38","Ana persona: köprü kuran",1],["İkinci bahar","52, kamu kökenli, ikinci kariyerine hazırlanıyor"]],
+  [["Yeni ülkede yeniden başlayan","58, diploma denkliği sürecinde"],["Geri dönen","56, bakım arasından sonra işe dönüyor"],["Nermin, 63","Ana persona: bilgisini aktaran",1]]],
+ mN:"Ürün kararı: profilde <b>yaş aralığı</b> ve <b>meslekte geçen yıl</b> ayrı alanlar olsun. Topluluk ve mentor eşleşmesi deneyim eksenine, erişilebilirlik ayarları yaşa değil kullanıcının tercihine bağlansın.",
+ lH:"Üçü birbirini besliyor",lS:"Haritadaki her şehir pini, bu üç personanın kesiştiği bir topluluk. Oyunlaştırma, rekabet yerine katkıyı ödüllendiriyor.",
+ loop:[["Deniz soru sorar","Hedef şehri pinler, “Berlin'de junior frontend” başlığı açar. İlk pin ve ilk soru, keşif rozetini açar."],
+  ["Selin topluluğu taşır","Şehir elçisi olarak cevaplar, aylık buluşmayı haritaya etkinlik pini olarak ekler. Katkısı profilinde görünür."],
+  ["Nermin mirasını bırakır","Usta–çırak eşleşmesiyle ayda iki görüşme yapar, deneyimini kısa sesli hikâye olarak medya arşivine ekler."]],
+ vH:"MVP çıkarımları",vS:"Persona ihtiyaçlarından çıkan ilk üç sprintlik öncelik listesi.",
+ vT:["Sprint","Özellik","Persona","Neden önce"],
+ vB:[["Sprint 1","Profil: meslek + şehir + deneyim yılı + yaş aralığı (isteğe bağlı)","Hepsi","Haritadaki tüm gruplamanın veri temeli"],
+  ["Sprint 1","Şehir × meslek topluluk sayfası ve deneyim filtresi","Deniz, Selin","Değer önerisinin çekirdeği; mevcut harita bileşenini kullanır"],
+  ["Sprint 2","Görünürlük kontrolü (konumu şehir düzeyinde göster)","Nermin","Güven olmadan tecrübeli kullanıcı katılmaz"],
+  ["Sprint 2","Mentor eşleşmesi: Meraklı ↔ Tecrübeli","Deniz, Nermin","En güçlü geri dönüş nedeni, düşük geliştirme maliyeti"],
+  ["Sprint 3","Şehir elçisi rolü, etkinlik pini, katkı rozetleri","Selin","Topluluğu kullanıcıların büyütmesini sağlar"],
+  ["Sprint 3","Sade mod: büyük yazı, yüksek kontrast, sesli kayıt","Nermin","Erişilebilirlik; tüm kullanıcılara fayda"]],
+ foot:"İş Dünyası Haritası · Açık kaynaklı, kâr amacı gütmeyen küresel topluluk · Proto-persona çalışması, Aralık 2026"},
+en:{title:"Work World Map — Proto-Personas",logo:"Work <b>World</b> Map",cta:"Visit site",
+ nav:[["personas","Personas"],["matrix","Age × Experience"],["loop","Community loop"],["mvp","MVP takeaways"]],
+ theme:["Light theme","Dark theme","System theme"],langL:"Language",themeL:"Theme",
+ h1:"Three proto-personas, <span>one route</span>",
+ lead:"Three users in the discovery, growth and mastery stages of city-based communities of international professions. Age and experience are treated as two separate axes.",
+ map:"Career route linking İzmir, Munich and London",cities:["Deniz · İzmir","Selin · Munich","Nermin · London"],
+ stages:["Curious","Experienced","Seasoned"],stagesL:["Curious · 0–3 yrs","Experienced · 8–20 yrs","Seasoned · 25+ yrs"],
+ pH:"Persona cards",pS:"Sample content: these are proto-personas built on pre-research assumptions and should be validated through user interviews.",
+ typeL:"Player type",skL:"Skills",ideaL:"Design idea",ageL:"Age group",expL:"Experience",
+ rowL:["Background","Behaviours","Goals","Motivations","Needs","Pain points","Channels"],
+ edit:"Edit",done:"Done",ex:"Export",imp:"Import JSON",reset:"Restore defaults",sure:"Sure? Click again",
+ copyMd:"Copy Markdown",copyJson:"Copy JSON",copied:"Copied to clipboard",noCopy:"Copying is blocked in this browser",
+ saved:"Changes saved in this browser",dflt:"Default content",pngWait:"Preparing PNG…",pngFail:"Could not create PNG",
+ dl:"Download started",impOk:"JSON imported",impBad:"Invalid JSON file",resetOk:"Defaults restored",
+ photo:"Upload photo",rmPhoto:"Remove photo",photoBig:"Could not save photo (browser storage limit)",
+ hint:"Edit mode is on: click any text and type. In lists, Enter adds an item and empty lines are dropped. Skill scores are 0–100. Use the camera on the avatar to upload a photo. Each language is saved separately.",
+ mH:"Age is not experience",mS:"Grouping should use two independent filters. The three personas sit on the diagonal; the edge cells hold a large share of real users.",
+ mRows:["Young<br>18–29","Mid-life<br>30–54","Mature<br>55+"],
+ mCells:[[["Deniz, 24","Primary persona: route seeker",1],["Fast riser","27, 7 years at a startup"],["—","Rare; no persona needed"]],
+  [["New direction","42, teacher moving into data analysis"],["Selin, 38","Primary persona: bridge builder",1],["Second spring","52, public sector, preparing a second career"]],
+  [["Fresh start abroad","58, re-qualifying in a new country"],["Returner","56, back to work after caregiving"],["Nermin, 63","Primary persona: knowledge sharer",1]]],
+ mN:"Product decision: keep <b>age range</b> and <b>years in profession</b> as separate profile fields. Tie community and mentor matching to experience, and accessibility settings to the user's own preference, not their age.",
+ lH:"Each feeds the others",lS:"Every city pin on the map is a community where these three meet. Gamification rewards contribution, not competition.",
+ loop:[["Deniz asks","Pins a target city and opens a “junior frontend in Berlin” thread. The first pin and question unlock the explorer badge."],
+  ["Selin carries the community","Answers as city ambassador and adds the monthly meetup to the map as an event pin. Contributions show on the profile."],
+  ["Nermin leaves a legacy","Holds two sessions a month through master–apprentice matching and adds experience to the media archive as short voice stories."]],
+ vH:"MVP takeaways",vS:"Priorities for the first three sprints, drawn from persona needs.",
+ vT:["Sprint","Feature","Persona","Why first"],
+ vB:[["Sprint 1","Profile: profession + city + years of experience + age range (optional)","All","Data foundation for every grouping on the map"],
+  ["Sprint 1","City × profession community page with experience filter","Deniz, Selin","Core of the value proposition; reuses the existing map component"],
+  ["Sprint 2","Visibility control (show location at city level)","Nermin","Seasoned users won't join without trust"],
+  ["Sprint 2","Mentor matching: Curious ↔ Seasoned","Deniz, Nermin","Strongest reason to return, low build cost"],
+  ["Sprint 3","City ambassador role, event pins, contribution badges","Selin","Lets users grow the community themselves"],
+  ["Sprint 3","Simple mode: large text, high contrast, voice recording","Nermin","Accessibility; benefits everyone"]],
+ foot:"Work World Map · Open-source, non-profit global community · Proto-persona study, December 2026"}};
+
+/* editable persona data (defaults) */
+const DEF={version:1,sk:[[90,70,25,35],[85,80,75,60],[95,90,85,35]],photos:[null,null,null],
+tr:[
+ {n:"Deniz, 24",r:"Junior frontend geliştirici · İzmir",age:"Genç",exp:"Meraklı · 1 yıl",type:"Kâşif",
+  q:"Hangi şehirde bu meslekle yaşayabilirim, bilmiyorum; soracak kimsem de yok.",
+  rows:[["Bilgisayar mühendisliği mezunu, ilk işinde","Berlin veya Amsterdam'a taşınmayı planlıyor"],
+   ["Reddit ve Ekşi'de maaş başlıklarını okur","Haritada şehirleri karşılaştırarak gezinir","Soru sormaktan çekinir, sessizce takip eder"],
+   ["Hedef şehirde aynı meslekten 3 kişiyle tanışmak","12 ay içinde yurt dışında iş bulmak"],
+   ["Keşif","Öğrenme","Aidiyet"],
+   ["Şehir × meslek bazlı güvenilir veri","Kolay ilk adım: tek tıkla soru","Mentor eşleşmesi"],
+   ["Dağınık ve eski bilgi","Ağının olmaması","“Nereden başlayacağım?” belirsizliği"],
+   ["Mobil web, LinkedIn, Discord"]],
+  sk:["Teknoloji","Yabancı dil","Ağ kurma","Sektör bilgisi"],
+  idea:"Rota planlayıcı: hedef şehri pinle, oradaki topluluğu ve mentorları gör. İlk pin ve ilk soru için keşif rozeti."},
+ {n:"Selin, 38",r:"Makine mühendisi · Münih",age:"Orta yaş",exp:"Deneyimli · 14 yıl",type:"Sosyalleşen",
+  q:"Şehrimdeki meslektaşları bir araya getiriyorum ama emeğim WhatsApp gruplarında kayboluyor.",
+  rows:[["9 yıldır Almanya'da, otomotiv tedarik zincirinde","Takım liderliğine geçiş aşamasında"],
+   ["Şehirdeki mühendis grubunu yönetir","Yeni gelenlerin sorularını tek tek yanıtlar","Üç ayda bir buluşma organize eder"],
+   ["Kalıcı, yerel bir meslek topluluğu kurmak","Liderlik görünürlüğü kazanmak"],
+   ["Katkı","Tanınma","Dayanışma"],
+   ["Şehir topluluk sayfası","Basit etkinlik aracı","Katkının profilde görünmesi"],
+   ["Aynı soruların tekrar tekrar gelmesi","Dağınık kanallar","Zaman yetersizliği"],
+   ["Masaüstü web, WhatsApp, Meetup"]],
+  sk:["Sektör bilgisi","İletişim","Organizasyon","Teknoloji"],
+  idea:"Şehir elçisi rolü: SSS kartları, etkinlik pinleri ve “yardım ettiği kişi sayısı” gösteren katkı rozetleri."},
+ {n:"Nermin, 63",r:"Başhemşire · Londra",age:"Olgun",exp:"Tecrübeli · 38 yıl",type:"Yardımcı",
+  q:"Otuz yılda öğrendiklerimi yeni gelenlere aktarmak istiyorum, ama karmaşık uygulamalarla uğraşamam.",
+  rows:[["28 yıldır İngiltere'de, kamu hastanesinde","İki yıl içinde emekli olacak"],
+   ["Facebook gruplarını ve telefonu tercih eder","Yeni gelen hemşirelere gayriresmî rehberlik eder","Konum ve kişisel bilgi paylaşmaktan kaçınır"],
+   ["Emeklilikte meslekle bağını korumak","Gönüllü mentorluk yapmak"],
+   ["Anlam ve miras","Saygınlık","Güven"],
+   ["Sade arayüz, büyük yazı","Görünürlük kontrolü","Sesli/kısa içerik ekleme"],
+   ["Karmaşık kayıt akışları","Gizlilik endişesi","Yaş nedeniyle görmezden gelinmek"],
+   ["Tablet, e-posta, Facebook grupları"]],
+  sk:["Sektör bilgisi","Mentorluk","İletişim","Teknoloji"],
+  idea:"Usta–çırak eşleşmesi ve sözlü tarih arşivi: deneyimini 2 dakikalık sesli hikâyelerle haritaya bırakır."}],
+en:[
+ {n:"Deniz, 24",r:"Junior frontend developer · İzmir",age:"Young",exp:"Curious · 1 yr",type:"Explorer",
+  q:"I don't know which city I could live in with this job, and I have no one to ask.",
+  rows:[["Computer engineering graduate, in their first job","Planning to move to Berlin or Amsterdam"],
+   ["Reads salary threads on Reddit and local forums","Browses the map comparing cities","Hesitant to ask, follows quietly"],
+   ["Meet 3 people in the same profession in the target city","Land a job abroad within 12 months"],
+   ["Discovery","Learning","Belonging"],
+   ["Reliable data by city × profession","An easy first step: one-tap question","Mentor matching"],
+   ["Scattered, outdated information","No network yet","“Where do I even start?”"],
+   ["Mobile web, LinkedIn, Discord"]],
+  sk:["Technology","Foreign language","Networking","Industry know-how"],
+  idea:"Route planner: pin a target city, see its community and mentors. Explorer badge for the first pin and first question."},
+ {n:"Selin, 38",r:"Mechanical engineer · Munich",age:"Mid-life",exp:"Experienced · 14 yrs",type:"Socialiser",
+  q:"I bring colleagues in my city together, but my effort gets lost in WhatsApp groups.",
+  rows:[["9 years in Germany, in the automotive supply chain","Moving into a team lead role"],
+   ["Runs the city's engineer group","Answers newcomers' questions one by one","Organises a meetup every quarter"],
+   ["Build a lasting local professional community","Gain leadership visibility"],
+   ["Contribution","Recognition","Solidarity"],
+   ["City community page","Simple event tool","Contributions visible on profile"],
+   ["The same questions over and over","Scattered channels","Lack of time"],
+   ["Desktop web, WhatsApp, Meetup"]],
+  sk:["Industry know-how","Communication","Organising","Technology"],
+  idea:"City ambassador role: FAQ cards, event pins and contribution badges showing “people helped”."},
+ {n:"Nermin, 63",r:"Head nurse · London",age:"Mature",exp:"Seasoned · 38 yrs",type:"Helper",
+  q:"I want to pass on thirty years of learning to newcomers, but I can't deal with complicated apps.",
+  rows:[["28 years in the UK, at a public hospital","Retiring within two years"],
+   ["Prefers Facebook groups and the phone","Informally guides newly arrived nurses","Avoids sharing location and personal details"],
+   ["Stay connected to the profession in retirement","Mentor as a volunteer"],
+   ["Meaning and legacy","Respect","Trust"],
+   ["Simple interface, large text","Visibility control","Add short voice content"],
+   ["Complicated sign-up flows","Privacy concerns","Being overlooked because of age"],
+   ["Tablet, email, Facebook groups"]],
+  sk:["Industry know-how","Mentoring","Communication","Technology"],
+  idea:"Master–apprentice matching and an oral-history archive: leaves experience on the map as 2-minute voice stories."}]};
+
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const KEY='wwm-personas-v1';
+function valid(d){return d&&d.version===1&&Array.isArray(d.sk)&&d.sk.length===3&&['tr','en'].every(l=>Array.isArray(d[l])&&d[l].length===3&&d[l].every(p=>p&&typeof p.n==='string'&&Array.isArray(p.rows)&&p.rows.length===7&&Array.isArray(p.sk)&&p.sk.length===4))}
+function seed(){const s=$('seed');if(!s)return null;try{const d=JSON.parse(s.textContent);return valid(d)?d:null}catch(e){return null}}
+let D=(()=>{try{const d=JSON.parse(store.get(KEY));if(valid(d))return d}catch(e){}return seed()||clone(DEF)})();
+if(!Array.isArray(D.photos))D.photos=[null,null,null];
+let L='tr',editing=false,dirty=!!store.get(KEY);
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+function status(){$('status').textContent=dirty?T[L].saved:T[L].dflt}
+let saveH;function save(){dirty=true;clearTimeout(saveH);saveH=setTimeout(()=>{if(!store.set(KEY,JSON.stringify(D)))toast(T[L].photoBig);status()},300)}
+
+const ed=()=>editing?' contenteditable="true" spellcheck="true"':'';
+function cardsHTML(){const t=T[L];return D[L].map((p,i)=>`
+ <article class="card" style="--c:${C[i]}">
+  <div class="ch">
+   <div class="avw">${D.photos[i]?`<img class="av" src="${esc(D.photos[i])}" alt="${esc(p.n)}">`:avatar(i)}
+    <div class="avb"><button type="button" data-photo="${i}" aria-label="${t.photo}" title="${t.photo}">${ic('cam')}</button>${D.photos[i]?`<button type="button" class="rm" data-rmphoto="${i}" aria-label="${t.rmPhoto}" title="${t.rmPhoto}">${ic('x')}</button>`:''}</div></div>
+   <div><h3 class="nm" data-p="${i}.n" data-one${ed()}>${esc(p.n)}</h3><p class="role" data-p="${i}.r" data-one${ed()}>${esc(p.r)}</p>
+    <div class="tags"><span class="tag" data-p="${i}.age" data-one${ed()}>${esc(p.age)}</span><span class="tag" data-p="${i}.exp" data-one${ed()}>${esc(p.exp)}</span><span class="tag o">${t.typeL}: <span data-p="${i}.type" data-one${ed()}>${esc(p.type)}</span></span></div></div>
+  </div>
+  <p class="q" data-p="${i}.q" data-one${ed()}>“${''}${esc(p.q)}”</p>
+  <div class="rows">
+   ${p.rows.map((l,k)=>`<div class="row" style="color:${C[i]}">${ic(ROWIC[k])}<div style="color:var(--ink)"><h4>${t.rowL[k]}</h4><ul data-list="${i}.${k}"${ed()}>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}
+   <div class="row" style="color:${C[i]}">${ic('sk')}<div style="color:var(--ink)"><h4>${t.skL}</h4>
+    ${p.sk.map((k,j)=>`<div class="sk"><span data-p="${i}.sk.${j}" data-one${ed()}>${esc(k)}</span><span class="bar"><i style="width:${+D.sk[i][j]||0}%"></i></span><b data-v="${i}.${j}" data-one${ed()} inputmode="numeric">${+D.sk[i][j]||0}</b></div>`).join('')}</div></div>
+  </div>
+  <div class="idea"><strong>${t.ideaL}</strong><span data-p="${i}.idea"${ed()}>${esc(p.idea)}</span></div>
+ </article>`).join('')}
+
+function render(){
+ const t=T[L];
+ document.documentElement.lang=L;document.title=t.title;
+ $('logo').innerHTML=t.logo;$('cta').textContent=t.cta;
+ $('nav').innerHTML=t.nav.map(([h,x])=>`<a href="#${h}">${x}</a>`).join('');
+ $('langSeg').setAttribute('aria-label',t.langL);$('themeSeg').setAttribute('aria-label',t.themeL);
+ document.querySelectorAll('#themeSeg button').forEach((b,i)=>{b.setAttribute('aria-label',t.theme[i]);b.title=t.theme[i]});
+ document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
+ $('h1').innerHTML=t.h1;$('lead').textContent=t.lead;$('map').setAttribute('aria-label',t.map);
+ t.stages.forEach((s,i)=>{$('st'+i).textContent=s;$('ct'+i).textContent=t.cities[i]});
+ $('legend').innerHTML=t.stagesL.map((x,i)=>`<span class="pill"><i class="dot" style="background:${C[i]}"></i>${x}</span>`).join('');
+ $('pH').textContent=t.pH;$('pS').textContent=t.pS;$('hint').textContent=t.hint;
+ $('bEdit').innerHTML=ic(editing?'check':'edit')+(editing?t.done:t.edit);$('bEdit').className='btn'+(editing?' pri':'');$('bEdit').setAttribute('aria-pressed',editing);
+ $('bEx').innerHTML=ic('down')+t.ex;$('bImp').innerHTML=ic('up')+t.imp;$('bReset').innerHTML=ic('reset')+t.reset;$('bReset').classList.remove('warn');armed=false;
+ $('bCopyMd').textContent=t.copyMd;$('bCopyJson').textContent=t.copyJson;
+ $('personas').classList.toggle('editing',editing);
+ $('cards').innerHTML=cardsHTML();
+ $('mH').textContent=t.mH;$('mS').textContent=t.mS;$('mN').innerHTML=t.mN;
+ $('mx').innerHTML='<div class="hd"></div>'+t.stagesL.map(s=>`<div class="hd">${s}</div>`).join('')+
+  t.mRows.map((r,i)=>`<div class="rh">${r}</div>`+t.mCells[i].map(([b,s,on])=>`<div${on?' class="on"':''}><b>${b}</b><small>${s}</small></div>`).join('')).join('');
+ $('lH').textContent=t.lH;$('lS').textContent=t.lS;
+ $('lp').innerHTML=t.loop.map(([h,p],i)=>`<div class="st"><h3><span style="color:${C[i]};display:flex">${ic('pin')}</span>${h}</h3><p>${p}</p></div>`).join('');
+ $('vH').textContent=t.vH;$('vS').textContent=t.vS;
+ $('vT').innerHTML='<tr>'+t.vT.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+ $('vB').innerHTML=t.vB.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('');
+ $('foot').textContent=t.foot;status();
+}
+
+/* live editing */
+const cards=$('cards');
+cards.addEventListener('input',e=>{
+ const el=e.target.closest('[data-p],[data-list],[data-v]');if(!el)return;
+ if(el.dataset.list){const[i,k]=el.dataset.list.split('.').map(Number);D[L][i].rows[k]=el.innerText.split('\n').map(s=>s.trim()).filter(Boolean)}
+ else if(el.dataset.v){const[i,j]=el.dataset.v.split('.').map(Number);let v=parseInt(el.textContent.replace(/\D/g,''),10);v=isNaN(v)?0:Math.max(0,Math.min(100,v));D.sk[i][j]=v;el.parentElement.querySelector('.bar i').style.width=v+'%'}
+ else{const[i,f,j]=el.dataset.p.split('.');let v=el.innerText.replace(/\s+/g,' ').trim();if(f==='q')v=v.replace(/^[“"]+|[”"]+$/g,'');if(f==='sk')D[L][+i].sk[+j]=v;else D[L][+i][f]=v}
+ save();
+});
+cards.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-one]')){e.preventDefault();e.target.blur()}});
+cards.addEventListener('paste',e=>{if(!e.target.closest('[contenteditable]'))return;e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
+cards.addEventListener('focusout',e=>{const b=e.target.closest('[data-v]');if(b){const[i,j]=b.dataset.v.split('.').map(Number);b.textContent=D.sk[i][j]}});
+let photoIdx=0;
+cards.addEventListener('click',e=>{
+ const p=e.target.closest('[data-photo]');if(p){photoIdx=+p.dataset.photo;$('fPhoto').value='';$('fPhoto').click();return}
+ const r=e.target.closest('[data-rmphoto]');if(r){D.photos[+r.dataset.rmphoto]=null;save();$('cards').innerHTML=cardsHTML()}
+});
+$('fPhoto').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+ img.onload=()=>{const s=256,c=document.createElement('canvas');c.width=c.height=s;const m=Math.min(img.width,img.height);
+  c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);URL.revokeObjectURL(u);
+  D.photos[photoIdx]=c.toDataURL('image/jpeg',.85);save();$('cards').innerHTML=cardsHTML()};
+ img.src=u;
+});
+$('bEdit').addEventListener('click',()=>{editing=!editing;render();if(editing)cards.querySelector('[contenteditable]')?.focus()});
+
+/* export */
+function md(){const t=T[L];let o=`# ${t.title}\n\n> ${t.pS}\n`;
+ D[L].forEach((p,i)=>{o+=`\n## ${p.n} — ${p.r}\n\n> “${p.q}”\n\n- **${t.ageL}:** ${p.age}\n- **${t.expL}:** ${p.exp}\n- **${t.typeL}:** ${p.type}\n`;
+  p.rows.forEach((l,k)=>{o+=`\n### ${t.rowL[k]}\n\n${l.map(x=>'- '+x).join('\n')}\n`});
+  o+=`\n### ${t.skL}\n\n${p.sk.map((k,j)=>`- ${k}: ${D.sk[i][j]}/100`).join('\n')}\n\n### ${t.ideaL}\n\n${p.idea}\n`});return o}
+const json=()=>JSON.stringify({...D,exportedAt:new Date().toISOString()},null,2);
+function htmlDoc(){
+ const r=document.documentElement.cloneNode(true);r.removeAttribute('data-theme');
+ r.querySelector('#seed')?.remove();r.querySelector('#personas').classList.remove('editing');
+ r.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
+ const s=document.createElement('script');s.type='application/json';s.id='seed';s.textContent=JSON.stringify(D).replace(/</g,'\\u003c');
+ r.querySelector('body').prepend(s);return '<!DOCTYPE html>\n'+r.outerHTML}
+function dl(name,data,type){const a=document.createElement('a');a.href=typeof data==='string'&&data.startsWith('data:')?data:URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast(T[L].dl)}
+async function copy(s){try{await navigator.clipboard.writeText(s);toast(T[L].copied)}catch(e){toast(T[L].noCopy)}}
+function loadLib(){return window.htmlToImage?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function png(){
+ toast(T[L].pngWait);const node=$('personas'),was=editing;
+ if(was){editing=false;render()}
+ node.classList.add('capturing');
+ const opt={pixelRatio:2,backgroundColor:getComputedStyle(document.body).backgroundColor,filter:n=>!(n.classList&&(n.classList.contains('bar0')||n.classList.contains('hint')))};
+ try{await loadLib();let u;try{u=await htmlToImage.toPng(node,opt)}catch(e){u=await htmlToImage.toPng(node,{...opt,skipFonts:true})}dl(`personas-${L}.png`,u)}
+ catch(e){toast(T[L].pngFail)}
+ node.classList.remove('capturing');if(was){editing=true;render()}
+}
+$('exMenu').addEventListener('click',e=>{
+ const b=e.target.closest('[data-ex]');if(!b)return;$('exMenu').open=false;
+ const k=b.dataset.ex;
+ if(k==='json')dl('personas.json',json(),'application/json');
+ else if(k==='md')dl(`personas-${L}.md`,md(),'text/markdown');
+ else if(k==='html')dl(`personas-${L}.html`,htmlDoc(),'text/html');
+ else if(k==='pdf'){if(editing){editing=false;render()}try{window.print()}catch(e){}}
+ else if(k==='png')png();
+ else if(k==='copymd')copy(md());
+ else if(k==='copyjson')copy(json());
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#exMenu'))$('exMenu').open=false});
+$('bImp').addEventListener('click',()=>{$('fImp').value='';$('fImp').click()});
+$('fImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());delete d.exportedAt;if(!valid(d))throw 0;if(!Array.isArray(d.photos))d.photos=[null,null,null];
+  d.photos=d.photos.map(p=>typeof p==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p)?p:null);
+  D=d;save();render();toast(T[L].impOk)}catch(err){toast(T[L].impBad)}});
+let armed=false;
+$('bReset').addEventListener('click',()=>{
+ if(!armed){armed=true;$('bReset').classList.add('warn');$('bReset').innerHTML=ic('reset')+T[L].sure;setTimeout(()=>{if(armed){armed=false;render()}},4000);return}
+ armed=false;D=seed()||clone(DEF);store.del(KEY);dirty=false;render();toast(T[L].resetOk)});
+
+/* theme + language */
+function setTheme(th){const r=document.documentElement;if(th==='system')r.removeAttribute('data-theme');else r.dataset.theme=th;
+ document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===th));store.set('wwm-theme',th)}
+document.querySelectorAll('#themeSeg button').forEach(b=>b.innerHTML=ic(b.dataset.ic));
+$('langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L=b.dataset.lang;store.set('wwm-lang',L);render()}});
+$('themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.th)});
+const sl=store.get('wwm-lang');
+L=sl==='tr'||sl==='en'?sl:((navigator.language||'tr').toLowerCase().startsWith('tr')?'tr':'en');
+const st=store.get('wwm-theme');setTheme(['light','dark','system'].includes(st)?st:'system');
+render();
+}
+</script>
+</body>
+</html>
