@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WorkWorldMap Headhunter · Problem Kanvası</title>
+<meta name="claude:search" content="Altı kartlık problem–çözüm kanvası: WorkWorldMap Headhunter için kim, sorun cümlesi, bugünkü yol, kanıt, çözüm ve en küçük deney. Dört turuncu problem kartı, iki turkuaz çözüm kartı; kartlar sayfada düzenlenebilir ve Markdown olarak kopyalanabilir. Lean canvas benzeri bir keşif çalışma sayfası.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: workshop-calm, direct, Turkish; a founder's working sheet, not a pitch.
+IDEA: the printed six-card discovery canvas from the workshop wall, filled in for WorkWorldMap Headhunter.
+PICTURE: the canvas itself — orange problem cards first, teal solution cards after, filled with answers.
+COLOUR and TYPE: warm paper ground, white cards, orange #f28c28 problem, teal #35a89c solution, navy ink; Rubik 800 + Nunito.
+LAYOUT: title, one-line brief, 3×2 card grid; 2 columns at tablet, 1 on phone; toolbar to copy/reset.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ee,#14171f);--card:light-dark(#fffcf8,#1d212c);--ink:light-dark(#1b2440,#eef0f6);
+--mute:light-dark(#4c5570,#aab1c4);--line:light-dark(#e6e1d8,#2c3242);
+--or:#f28c28;--tq:#35a89c;--orS:light-dark(#fdeedd,#3a2a18);--tqS:light-dark(#dcf2ef,#173430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,50px)/1.05 Rubik,system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 6px;max-width:68ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 26px}
+.tag{font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px}
+.tag.o{background:var(--orS);color:light-dark(#9a4d07,#f6b46f)}.tag.t{background:var(--tqS);color:light-dark(#1d6b62,#7fd6cb)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border-radius:16px;border-top:6px solid var(--or);padding:18px 20px 20px;
+box-shadow:0 1px 2px rgb(0 0 0/.05),0 6px 18px rgb(27 36 64/.06);display:flex;flex-direction:column}
+.card.s{border-top-color:var(--tq)}
+.card h2{font:800 17px/1.3 Rubik,system-ui,sans-serif;margin:0 0 4px}
+.q{color:var(--mute);font-size:14px;margin:0 0 12px}
+.a{flex:1;font-size:15.5px;border-radius:10px;padding:10px 12px;margin:0 -12px;outline:none;transition:background .15s}
+.a:hover{background:light-dark(#f7f2ea,#232836)}
+.a:focus{background:light-dark(#fff5e8,#262b3a);box-shadow:0 0 0 2px var(--or)}
+.card.s .a:focus{box-shadow:0 0 0 2px var(--tq)}
+.a p{margin:0 0 8px}.a ul{margin:0 0 8px;padding-left:18px}.a li{margin:0 0 4px}
+.a b{font-weight:700}
+.k{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;margin-right:4px}
+.k.y{background:var(--tqS)}.k.n{background:var(--orS)}
+.metric{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--tqS);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px}
+button{font:700 15px Nunito,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.a{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>Önce turuncu, sonra turkuaz</h1>
+<p class="lede"><b>WorkWorldMap Headhunter</b> — headhunter'ların aday havuzunu liste yerine dünya haritası üzerinde gördüğü keşif aracı. Önce problemi netleştir, sonra çözüme geç.</p>
+<div class="tags"><span class="tag o">1–4 · Problem</span><span class="tag t">5–6 · Çözüm</span></div>
+
+<section class="grid" id="grid"></section>
+
+<div class="bar">
+<button class="p" id="copy">Markdown olarak kopyala</button>
+<button id="reset">Taslağa dön</button>
+<span class="note" id="msg">Kartlara tıklayıp düzenleyebilirsin; değişiklikler bu tarayıcıda saklanır. İçerik görüşmelerle doğrulanacak bir hipotez taslağıdır.</span>
+</div>
+</main>
+<script>
+{
+const CARDS=[
+{id:'kim',t:'1 • Kim?',q:'Sorunu en çok yaşayan kişi. Yaş, rol, durum.',h:`<p><b>Butik headhunter / bağımsız işe alım danışmanı.</b> 30–45 yaş, 1–10 kişilik ajans ya da solo.</p>
+<ul><li>Niş teknik roller (yazılım, veri, mühendislik) için birden fazla ülkede arama yapıyor.</li>
+<li>Komisyonla çalışıyor: hız = gelir.</li>
+<li>Remote/hibrit siparişler arttı; "nerede arayacağım?" kararı artık onun üzerinde.</li></ul>`},
+{id:'sorun',t:'2 • Sorun cümlesi',q:'Formülle tek cümle: kim, ne zaman, hangi engel.',h:`<p><b>Butik headhunter</b>, <b>yeni bir niş rol siparişi aldığında</b>, uygun adayların dünyada hangi şehirlerde yoğunlaştığını ve maaş/erişilebilirlik dengesinin nerede olduğunu <b>tek bir yerde göremediği için</b> ilk shortlist'i çıkarmak 1–2 haftasını alıyor.</p>`},
+{id:'yol',t:'3 • Bugünkü yol',q:'Şu an nasıl idare ediyorlar? Neye mal oluyor?',h:`<ul><li>LinkedIn Recruiter + Boolean arama, ülke ülke filtre.</li>
+<li>Maaş için Glassdoor / Levels.fyi sekmeleri, notlar Excel'de.</li>
+<li>Kendi ağına mesaj, "kim kimi tanıyor" zinciri.</li></ul>
+<p><b>Bedeli:</b> pahalı koltuk lisansı, günlerce manuel tarama, yanlış lokasyonda arama → düşük yanıt oranı ve rakibe kaçan komisyon.</p>`},
+{id:'kanit',t:'4 • Kanıt',q:'Ne biliyorum, ne varsayıyorum? Kimle konuşmalıyım?',h:`<p><span class="k y">Biliyorum</span> Recruiter araçları koltuk başı pahalı; remote işe alım lokasyon kararını headhunter'a yükledi.</p>
+<p><span class="k n">Varsayıyorum</span> Asıl darboğaz ilk shortlist süresi; harita görünümü kararı hızlandırır; butik ajanslar bunun için aylık ödeme yapar.</p>
+<p><b>Konuşulacaklar:</b> 5 butik headhunter, 3 şirket içi Talent Acquisition lead, 2 freelance sourcer.</p>`},
+{id:'cozum',t:'5 • Çözüm',q:'Değer önerisi tek cümle. Bugünkü yoldan farkı ne?',h:`<p><b>"Rolü yaz; adayların dünyada nerede yoğunlaştığını, maaş bandını ve erişilebilirliği tek haritada gör — shortlist'e aynı gün başla."</b></p>
+<ul><li><b>Fark 1:</b> Liste değil harita — önce lokasyon kararı, sonra kişi araması.</li>
+<li><b>Fark 2:</b> Açık veri tabanlı (Workworld) → düşük maliyet, koltuk lisansı yok.</li>
+<li><b>Fark 3:</b> Harita raporu müşteriye doğrudan sunulabilir; headhunter'ı "pazar uzmanı" gösterir.</li></ul>`},
+{id:'deney',t:'6 • En küçük deney',q:'Bu hafta ne yapacağım? Başarıyı hangi sayı gösterecek?',h:`<ul><li><b>Concierge MVP:</b> 1 niş rol (örn. Senior Rust Developer) için elle hazırlanmış statik harita raporu + tek sayfalık landing.</li>
+<li>10 butik headhunter'a kişisel DM: "Bir sonraki siparişin için ücretsiz harita raporu ister misin?"</li></ul>
+<div class="metric">Başarı: 10 kişiden ≥5 görüşme ve ≥3 "gerçek siparişimle tekrar isterim / öderim" yanıtı.</div>`}
+];
+const KEY='wwm-hh-canvas-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+const grid=document.getElementById('grid');
+grid.innerHTML=CARDS.map((c,i)=>`<article class="card${i>3?' s':''}"><h2>${c.t}</h2><p class="q">${c.q}</p><div class="a" id="a-${c.id}" contenteditable="true" spellcheck="true" aria-label="${c.t} yanıtı">${c.h}</div></article>`).join('');
+for(const c of CARDS){const el=document.getElementById('a-'+c.id);if(typeof saved[c.id]==='string'){const tmp=document.createElement('div');tmp.innerHTML=saved[c.id];tmp.querySelectorAll('script,iframe,object,embed').forEach(n=>n.remove());tmp.querySelectorAll('*').forEach(n=>{for(const at of [...n.attributes])if(/^on/i.test(at.name))n.removeAttribute(at.name)});el.innerHTML=tmp.innerHTML}
+el.addEventListener('input',()=>{saved[c.id]=el.innerHTML;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}})}
+const msg=document.getElementById('msg');
+const toText=el=>{const c=el.cloneNode(true);c.querySelectorAll('li').forEach(li=>li.prepend('- '));c.querySelectorAll('p,li,div').forEach(n=>n.append('\n'));return c.textContent.replace(/\n{3,}/g,'\n\n').trim()};
+document.getElementById('copy').addEventListener('click',async()=>{
+const md='# WorkWorldMap Headhunter — Problem Kanvası\n\n'+CARDS.map(c=>`## ${c.t}\n_${c.q}_\n\n${toText(document.getElementById('a-'+c.id))}`).join('\n\n');
+try{await navigator.clipboard.writeText(md);msg.textContent='Kopyalandı.'}catch(e){msg.textContent='Kopyalama bu görünümde engellendi; metni seçip kopyalayabilirsin.'}});
+document.getElementById('reset').addEventListener('click',()=>{saved={};try{localStorage.removeItem(KEY)}catch(e){}for(const c of CARDS)document.getElementById('a-'+c.id).innerHTML=c.h;msg.textContent='Taslak geri yüklendi.'});
+}
+</script>
+</body>
+</html>
